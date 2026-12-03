@@ -209,3 +209,5 @@
     font-size: 16px;
   }
 }
+.pexelsNote { text-align: center; font-size: .82rem; color: var(--sage); margin: 28px 0 0; }
+.pexelsNote a { color: inherit; text-decoration: underline; }

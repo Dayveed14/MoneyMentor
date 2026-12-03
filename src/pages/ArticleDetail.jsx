@@ -8,13 +8,21 @@ import {
   articleImage, FALLBACK_ARTICLE_IMG, fetchArticle, formatDate, readingTime, useArticles,
 } from "../lib/articles";
 import ArticleCard from "../components/ArticleCard";
+import ArticleBody from "../components/ArticleBody";
 import "./ArticleDetail.css";
 
 // Point readers to the module that matches the article's topic
 const MODULE_FOR = {
   Savings: { to: "/savings", label: "Saving strategy" },
   Budgeting: { to: "/budget", label: "Budgeting & expense tracking" },
-  "Debt Management": { to: "/budget", label: "Budgeting & expense tracking" },
+  "Debt Management": { to: "/module/debt", label: "Debt & credit" },
+  "Credit Cards": { to: "/module/debt", label: "Debt & credit" },
+  Investing: { to: "/module/investing", label: "Investing basics" },
+  "Real Estate": { to: "/module/investing", label: "Investing basics" },
+  Retirement: { to: "/module/planning", label: "Financial planning" },
+  "Financial Planning": { to: "/module/planning", label: "Financial planning" },
+  Insurance: { to: "/module/planning", label: "Financial planning" },
+  "Tax Planning": { to: "/module/planning", label: "Financial planning" },
 };
 const DEFAULT_MODULE = { to: "/finlit", label: "Financial literacy 101" };
 
@@ -187,7 +195,6 @@ function ArticleDetail() {
   }
 
   const body = article.body || article.summary || "";
-  const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const module = MODULE_FOR[article.category] || DEFAULT_MODULE;
   const date = formatDate(article.published_date || article.created_at);
 
@@ -223,6 +230,14 @@ function ArticleDetail() {
               e.currentTarget.src = FALLBACK_ARTICLE_IMG;
             }}
           />
+          {article.image_credit && (
+            <p className="photoCredit">
+              Photo:{" "}
+              <a href={article.image_credit_url || "https://www.pexels.com"} target="_blank" rel="noopener noreferrer">{article.image_credit}</a>
+              {" "}on{" "}
+              <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a>
+            </p>
+          )}
         </div>
 
         <div className="wrap articleLayout">
@@ -237,7 +252,7 @@ function ArticleDetail() {
           </aside>
 
           <div className="articleBody" id="article-body">
-            {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            <ArticleBody body={body} />
 
             <div className="articleModule">
               <div>

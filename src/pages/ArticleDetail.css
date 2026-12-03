@@ -303,3 +303,33 @@
     width: 100%;
   }
 }
+
+/* Section headings and lists inside articles */
+.articleBody .bodyH2 {
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem);
+  color: var(--ink);
+  margin: 1.8em 0 .6em;
+  line-height: 1.25;
+}
+.articleBody .bodyList {
+  margin: 0 0 1.5em;
+  padding-left: 1.3em;
+  display: grid;
+  gap: .55em;
+}
+.articleBody .bodyList li {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: #2c4740;
+  padding-left: .25em;
+}
+.articleBody .bodyList li::marker { color: var(--growth); }
+.articleBody strong { color: var(--ink); }
+
+.photoCredit {
+  margin: 10px 4px 0;
+  font-size: .8rem;
+  color: var(--sage);
+  text-align: right;
+}
+.photoCredit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

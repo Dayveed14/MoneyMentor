@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { fetchArticle, articleImage } from "../lib/articles";
-import { apiFetch } from "../config/api";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { HiOutlineSparkles, HiPhotograph } from "react-icons/hi";
+import { fetchArticle, articleImage, ARTICLE_CATEGORIES } from "../lib/articles";
+import { apiFetch, apiPost, apiUrl } from "../config/api";
 import "./AddArticle.css";
 
 const EMPTY_FORM = {
@@ -25,6 +26,13 @@ const AddArticle = () => {
   const redirectTimer = useRef(null);
 
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const location = useLocation();
+  const [aiInfo, setAiInfo] = useState(null); // { ai_generated, review_notes }
+  const [credit, setCredit] = useState(null); // { name, url }
+  const [photosEnabled, setPhotosEnabled] = useState(false);
+  const [photoQuery, setPhotoQuery] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoMsg, setPhotoMsg] = useState({ ok: true, text: "" });
 
   const [imagePreview, setImagePreview] = useState(null);
   const [error, setError] = useState("");
@@ -42,23 +50,38 @@ const AddArticle = () => {
         const a = res.data;
         setFormData({ title: a.title, summary: a.summary, body: a.body || "", category: a.category, image: null, status: a.status || "published" });
         setImagePreview(articleImage(a, 800));
+        setAiInfo(a.ai_generated && a.status === "draft" ? { notes: (a.review_notes || "").split("\n").filter(Boolean) } : null);
+        setCredit(a.image_credit ? { name: a.image_credit, url: a.image_credit_url } : null);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoadingArticle(false));
   }, [editing, id]);
 
-  const categories = [
-    "Budgeting",
-    "Savings",
-    "Investing",
-    "Debt Management",
-    "Financial Planning",
-    "Retirement",
-    "Tax Planning",
-    "Insurance",
-    "Credit Cards",
-    "Real Estate",
-  ];
+  const categories = ARTICLE_CATEGORIES;
+
+  // Is the "Find another photo" button available? (needs PEXELS_API_KEY on the server)
+  useEffect(() => {
+    if (!editing) return;
+    apiFetch("api/admin_ai_articles.php").then((r) => setPhotosEnabled(Boolean(r.photos_enabled))).catch(() => {});
+  }, [editing]);
+
+  const newPhoto = async () => {
+    setPhotoBusy(true);
+    setPhotoMsg({ ok: true, text: "" });
+    try {
+      const res = await apiPost("api/admin_ai_articles.php", { action: "new_photo", id: Number(id), query: photoQuery.trim() });
+      if (!res.success) throw new Error(res.message);
+      const p = res.image_path;
+      setImagePreview(/^https?:/.test(p) ? p : apiUrl(p));
+      setCredit({ name: res.image_credit, url: res.image_credit_url });
+      setFormData((prev) => ({ ...prev, image: null }));
+      setPhotoMsg({ ok: true, text: "New photo saved." });
+    } catch (err) {
+      setPhotoMsg({ ok: false, text: err.message });
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -88,6 +111,7 @@ const AddArticle = () => {
       setError("");
 
       setFormData((prev) => ({ ...prev, image: file }));
+      setCredit(null);
 
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -194,6 +218,25 @@ const AddArticle = () => {
           </div>
         )}
 
+        {location.state?.aiMessage && !success && !error && (
+          <div className="success-message" role="status">{location.state.aiMessage}</div>
+        )}
+
+        {aiInfo && (
+          <section className="aiReview" aria-label="Check before publishing">
+            <h2><HiOutlineSparkles aria-hidden="true" /> AI draft: check before you publish</h2>
+            <p>
+              This draft was written by AI. Read it all, fix anything that sounds wrong or doesn&apos;t fit MoneyMentor,
+              and confirm these facts against official sources:
+            </p>
+            {aiInfo.notes.length > 0 ? (
+              <ul>{aiInfo.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+            ) : (
+              <p className="aiReviewNone">No specific facts were flagged, but still read it carefully.</p>
+            )}
+          </section>
+        )}
+
         <form className="add-article-form" onSubmit={handleSubmit} noValidate>
           <div className="form-section">
             <h2>Article Details</h2>
@@ -249,7 +292,11 @@ const AddArticle = () => {
                 placeholder="Write the full article content here..."
                 value={formData.body}
                 onChange={handleChange}
-                rows="12"></textarea>
+                rows="16"></textarea>
+              <span className="bodyHint">
+                Leave a blank line between paragraphs. Start a line with <code>## </code> for a section heading,
+                and <code>- </code> for bullet points.
+              </span>
             </div>
           </div>
 
@@ -300,6 +347,21 @@ const AddArticle = () => {
                   )}
                 </label>
               </div>
+              {credit && !formData.image && (
+                <p className="photoCreditNote">
+                  Photo by <a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.name}</a> on Pexels (credited on the article automatically)
+                </p>
+              )}
+              {editing && photosEnabled && (
+                <div className="findPhoto">
+                  <input value={photoQuery} onChange={(e) => setPhotoQuery(e.target.value)} maxLength={80}
+                    placeholder="Search words (optional), e.g. market woman phone" aria-label="Photo search words" />
+                  <button type="button" className="btn-photo" onClick={newPhoto} disabled={photoBusy}>
+                    <HiPhotograph aria-hidden="true" /> {photoBusy ? "Finding…" : "Find another photo"}
+                  </button>
+                  {photoMsg.text && <span className={photoMsg.ok ? "photoOk" : "photoErr"} role="status">{photoMsg.text}</span>}
+                </div>
+              )}
             </div>
 
             <div className="form-group">

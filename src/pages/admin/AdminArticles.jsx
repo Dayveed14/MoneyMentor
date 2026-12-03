@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { HiOutlineSparkles } from "react-icons/hi";
+import AiDraftModal from "./AiDraftModal";
 import { apiPost } from "../../config/api";
 import { useAdmin, SectionState, Pager, shortDate } from "./adminShared";
 
@@ -9,6 +11,7 @@ function AdminArticles() {
   const [busy, setBusy] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [drafting, setDrafting] = useState(false);
   const { data, loading, error, reload } = useAdmin(`api/admin_articles.php?page=${page}&status=${status}`);
 
   const act = async (action, id) => {
@@ -37,6 +40,9 @@ function AdminArticles() {
           ))}
         </div>
         {notice && <span className="dash-notice" role="status">{notice}</span>}
+        <button type="button" className="btn-secondary aiBtn" onClick={() => setDrafting(true)}>
+          <HiOutlineSparkles aria-hidden="true" /> Draft with AI
+        </button>
       </div>
       <SectionState loading={loading && !data} error={error} onRetry={reload} />
       {data && (
@@ -50,7 +56,11 @@ function AdminArticles() {
                 <tr><td colSpan={7} className="table-empty">No articles here yet. Click <strong>Add New</strong> to write one.</td></tr>
               ) : data.data.map((a) => (
                 <tr key={a.id}>
-                  <td><Link to={`/article/${a.id}`} className="dash-link">{a.title}</Link></td>
+                  <td>
+                    <Link to={`/article/${a.id}`} className="dash-link">{a.title}</Link>
+                    {a.ai_generated && a.status === "draft" && <span className="badge aiDraft" title="Drafted by AI: check the facts before publishing">AI draft</span>}
+                    {!a.has_image && <span className="badge noImg" title="No photo yet">No photo</span>}
+                  </td>
                   <td>{a.category}</td>
                   <td>{a.author_name || "—"}</td>
                   <td>{shortDate(a.published_date || a.created_at)}</td>
@@ -79,6 +89,7 @@ function AdminArticles() {
         </div>
       )}
       {data && <Pager page={page} totalPages={data.pagination.total_pages} onChange={setPage} />}
+      {drafting && <AiDraftModal onClose={() => setDrafting(false)} />}
     </div>
   );
 }

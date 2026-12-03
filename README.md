@@ -93,6 +93,13 @@ off when the device's "reduce motion" setting is on.
   "wrong transfer", loan fee, double-your-money, job fee). Messages arrive one at a time; each choice leads to a
   win or a loss with the red flags explained. Results are kept in the browser; spotting all six earns the "Scam spotter" badge.
 
+## Articles: formatting, photo credits and AI drafts
+- Article bodies render `## ` lines as section headings, `- ` lines as bullet lists and `**bold**` (`src/components/ArticleBody.jsx`). Plain text only, never HTML.
+- Stock photos show "Photo: name on Pexels" under the hero image, and the Articles page says "Photos provided by Pexels".
+- Admin → Articles → **Draft with AI** (`src/pages/admin/AiDraftModal.jsx`) asks the API to write a draft; it opens in the
+  editor with a "check before you publish" box and a **Find another photo** button. Setup (keys, starter pack, weekly drafts) is in the API README.
+- New category **Scams & Fraud** (keep `ARTICLE_CATEGORIES` in `src/lib/articles.js` in step with the API's `src/articles.php`).
+
 ## Account pages
 `/forgot-password`, `/reset-password?token=…` (from the email) and `/unsubscribe?e=…&t=…` (from newsletter emails).
 

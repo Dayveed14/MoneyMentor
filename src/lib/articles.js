@@ -102,5 +102,5 @@ export async function fetchArticle(id) {
 
 export const ARTICLE_CATEGORIES = [
   "Budgeting", "Savings", "Investing", "Debt Management", "Financial Planning",
-  "Retirement", "Tax Planning", "Insurance", "Credit Cards", "Real Estate",
+  "Retirement", "Tax Planning", "Insurance", "Credit Cards", "Real Estate", "Scams & Fraud",
 ];
