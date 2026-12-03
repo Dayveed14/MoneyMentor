@@ -104,3 +104,9 @@ export const ARTICLE_CATEGORIES = [
   "Budgeting", "Savings", "Investing", "Debt Management", "Financial Planning",
   "Retirement", "Tax Planning", "Insurance", "Credit Cards", "Real Estate", "Scams & Fraud",
 ];
+
+/** Which stock-photo site a credit link points to ("Pixabay" or "Pexels"). */
+export function photoSource(creditUrl = "") {
+  if (/pixabay\.com/i.test(creditUrl)) return { name: "Pixabay", url: "https://pixabay.com" };
+  return { name: "Pexels", url: "https://www.pexels.com" };
+}

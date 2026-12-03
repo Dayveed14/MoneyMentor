@@ -68,7 +68,7 @@ function AiDraftModal({ onClose }) {
           <p><strong>AI drafting isn&apos;t switched on yet.</strong></p>
           <p className="dash-muted">
             Add <code>ANTHROPIC_API_KEY</code> to the API&apos;s settings (.env locally, Environment on Render), then reopen this.
-            Add <code>PEXELS_API_KEY</code> too, so drafts come with a photo. The API README has the steps.
+            Add <code>PIXABAY_API_KEY</code> too, so drafts come with a photo. The API README has the steps.
           </p>
         </div>
       ) : busy === "draft" ? (
@@ -80,7 +80,7 @@ function AiDraftModal({ onClose }) {
       ) : (
         <form className="modalForm" onSubmit={draft}>
           <p className="dash-muted">
-            Claude writes a draft in MoneyMentor&apos;s voice{status.photos_enabled ? " and picks a free photo from Pexels" : ""}.
+            Claude writes a draft in MoneyMentor&apos;s voice{status.photos_enabled ? " and picks a free stock photo" : ""}.
             It&apos;s saved as a <strong>draft</strong> with a list of facts to check. Nothing is published until you do it.
           </p>
           <label>
@@ -112,7 +112,7 @@ function AiDraftModal({ onClose }) {
               ))}
             </ul>
           )}
-          {!status.photos_enabled && <p className="mailNote">No PEXELS_API_KEY is set, so the draft will have no photo. You can upload one in the editor.</p>}
+          {!status.photos_enabled && <p className="mailNote">No PIXABAY_API_KEY is set, so the draft will have no photo. You can upload one in the editor.</p>}
           {error && <p className="formErr" role="alert">{error}</p>}
           <div className="modalActions">
             <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>

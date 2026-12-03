@@ -138,7 +138,10 @@ function ArticlesPage() {
             )}
           </>
         )}
-        <p className="pexelsNote">Photos provided by <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a> and our team.</p>
+        <p className="pexelsNote">
+          Photos from <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer">Pixabay</a>,{" "}
+          <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a> and our team.
+        </p>
       </section>
     </div>
   );

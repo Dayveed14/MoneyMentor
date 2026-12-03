@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { apiFetch, apiPost, apiUrl } from "../config/api";
 import { BsTwitterX, BsWhatsapp, BsFacebook } from "react-icons/bs";
 import {
-  articleImage, FALLBACK_ARTICLE_IMG, fetchArticle, formatDate, readingTime, useArticles,
+  articleImage, FALLBACK_ARTICLE_IMG, fetchArticle, formatDate, readingTime, useArticles, photoSource,
 } from "../lib/articles";
 import ArticleCard from "../components/ArticleCard";
 import ArticleBody from "../components/ArticleBody";
@@ -233,9 +233,9 @@ function ArticleDetail() {
           {article.image_credit && (
             <p className="photoCredit">
               Photo:{" "}
-              <a href={article.image_credit_url || "https://www.pexels.com"} target="_blank" rel="noopener noreferrer">{article.image_credit}</a>
+              <a href={article.image_credit_url || photoSource(article.image_credit_url).url} target="_blank" rel="noopener noreferrer">{article.image_credit}</a>
               {" "}on{" "}
-              <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a>
+              <a href={photoSource(article.image_credit_url).url} target="_blank" rel="noopener noreferrer">{photoSource(article.image_credit_url).name}</a>
             </p>
           )}
         </div>

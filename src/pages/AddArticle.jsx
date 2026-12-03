@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { HiOutlineSparkles, HiPhotograph } from "react-icons/hi";
-import { fetchArticle, articleImage, ARTICLE_CATEGORIES } from "../lib/articles";
+import { fetchArticle, articleImage, ARTICLE_CATEGORIES, photoSource } from "../lib/articles";
 import { apiFetch, apiPost, apiUrl } from "../config/api";
 import "./AddArticle.css";
 
@@ -349,7 +349,7 @@ const AddArticle = () => {
               </div>
               {credit && !formData.image && (
                 <p className="photoCreditNote">
-                  Photo by <a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.name}</a> on Pexels (credited on the article automatically)
+                  Photo by <a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.name}</a> on {photoSource(credit.url).name} (credited on the article automatically)
                 </p>
               )}
               {editing && photosEnabled && (

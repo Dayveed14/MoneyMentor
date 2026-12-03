@@ -95,7 +95,7 @@ off when the device's "reduce motion" setting is on.
 
 ## Articles: formatting, photo credits and AI drafts
 - Article bodies render `## ` lines as section headings, `- ` lines as bullet lists and `**bold**` (`src/components/ArticleBody.jsx`). Plain text only, never HTML.
-- Stock photos show "Photo: name on Pexels" under the hero image, and the Articles page says "Photos provided by Pexels".
+- Stock photos show "Photo: name on Pixabay" (or Pexels) under the hero image, and the Articles page names both sources.
 - Admin → Articles → **Draft with AI** (`src/pages/admin/AiDraftModal.jsx`) asks the API to write a draft; it opens in the
   editor with a "check before you publish" box and a **Find another photo** button. Setup (keys, starter pack, weekly drafts) is in the API README.
 - New category **Scams & Fraud** (keep `ARTICLE_CATEGORIES` in `src/lib/articles.js` in step with the API's `src/articles.php`).
