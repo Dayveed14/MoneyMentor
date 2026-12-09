@@ -7,7 +7,7 @@ import { Modal } from "./adminShared";
 
 const STEPS = ["Planning the article…", "Writing the draft…", "Listing facts to check…", "Finding a photo…", "Saving the draft…"];
 
-/** Ask Claude for a draft article; it's saved as a draft and opened for review. */
+/** Ask the AI (Gemini, or Claude if that is the key set) for a draft; it is saved as a draft and opened for review. */
 function AiDraftModal({ onClose }) {
   const navigate = useNavigate();
   const [status, setStatus] = useState(null); // { ai_enabled, photos_enabled }
@@ -58,6 +58,7 @@ function AiDraftModal({ onClose }) {
   };
 
   const off = status && !status.ai_enabled;
+  const aiName = status?.ai_provider === "claude" ? "Claude" : "Gemini";
 
   return (
     <Modal title="Draft an article with AI" onClose={busy ? () => {} : onClose} wide>
@@ -67,7 +68,7 @@ function AiDraftModal({ onClose }) {
         <div className="aiOff">
           <p><strong>AI drafting isn&apos;t switched on yet.</strong></p>
           <p className="dash-muted">
-            Add <code>ANTHROPIC_API_KEY</code> to the API&apos;s settings (.env locally, Environment on Render), then reopen this.
+            Add <code>GEMINI_API_KEY</code> to the API&apos;s settings (.env locally, Environment on Render), then reopen this.
             Add <code>PIXABAY_API_KEY</code> too, so drafts come with a photo. The API README has the steps.
           </p>
         </div>
@@ -80,18 +81,18 @@ function AiDraftModal({ onClose }) {
       ) : (
         <form className="modalForm" onSubmit={draft}>
           <p className="dash-muted">
-            Claude writes a draft in MoneyMentor&apos;s voice{status.photos_enabled ? " and picks a free stock photo" : ""}.
+            {aiName} writes a draft in MoneyMentor&apos;s voice{status.photos_enabled ? " and picks a free stock photo" : ""}.
             It&apos;s saved as a <strong>draft</strong> with a list of facts to check. Nothing is published until you do it.
           </p>
           <label>
-            <span>Topic (leave empty and Claude picks one that isn&apos;t covered yet)</span>
+            <span>Topic (leave empty and {aiName} picks one that isn&apos;t covered yet)</span>
             <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={200}
               placeholder="e.g. How to spot a fake 'CBN grant' message on WhatsApp" />
           </label>
           <label>
             <span>Category (optional)</span>
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Let Claude choose</option>
+              <option value="">Let {aiName} choose</option>
               {ARTICLE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
