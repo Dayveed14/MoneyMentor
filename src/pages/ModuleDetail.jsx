@@ -5,6 +5,7 @@ import { moduleById } from "../data/modules";
 import ModuleHero from "../components/ModuleHero";
 import ModuleNext from "../components/ModuleNext";
 import NotFound from "./NotFound";
+import { useSeo, siteUrl, ORGANIZATION } from "../lib/seo";
 import "./ModulePage.css";
 
 /** Public page for the data-driven modules (debt, investing, planning). */
@@ -12,7 +13,27 @@ function ModuleDetail() {
   const { id } = useParams();
   const { user } = useAuth();
   const mod = moduleById(id);
-  if (!mod || !mod.overview) return <NotFound />;
+  const found = Boolean(mod && mod.overview);
+  useSeo(
+    found
+      ? {
+          title: `${mod.title}: free lesson`,
+          description: mod.blurb,
+          path: `/module/${mod.id}`,
+          image: mod.image,
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Course",
+            name: mod.title,
+            description: mod.blurb,
+            url: siteUrl(`/module/${mod.id}`),
+            isAccessibleForFree: true,
+            provider: { ...ORGANIZATION, url: siteUrl("/"), logo: undefined },
+          },
+        }
+      : null
+  );
+  if (!found) return <NotFound />;
 
   const minutes = mod.lessons.reduce((n, l) => n + l.minutes, 0);
 

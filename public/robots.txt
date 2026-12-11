@@ -1,3 +1,12 @@
-# https://www.robotstxt.org/robotstxt.html
+# MoneyMentor: public pages are open to search engines; account and admin pages are not.
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /account
+Disallow: /learn/
+Disallow: /dashboard
+Disallow: /addarticle
+Disallow: /editarticle/
+Disallow: /reset-password
+Disallow: /unsubscribe
+
+Sitemap: https://moneymentorng.com/sitemap.xml

@@ -31,9 +31,13 @@ src/
 ```
 
 ## Deploying on Vercel
-Framework preset: **Vite**, output directory: **dist**. Set `VITE_API_URL` to the
-Render API URL. `vercel.json` only adds the SPA fallback so refreshing `/modules`
-etc. doesn't 404.
+Framework preset: **Vite**, output directory: **dist**. Environment variables:
+- `VITE_API_URL`: the Render API URL (no trailing slash)
+- `VITE_SITE_URL`: `https://moneymentorng.com`, so canonical links always use the main domain
+
+`vercel.json` adds the SPA fallback (refreshing `/modules` etc. works), serves `/sitemap.xml` from the API,
+sets security headers and long caching for built assets. If the API ever moves to a new address, update the
+sitemap line in `vercel.json` too. Page titles, descriptions and structured data live in `src/lib/seo.js`.
 
 ## Learner area (logged-in users)
 | Route | What |

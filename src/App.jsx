@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout";
 import ScrollManager from "./components/ScrollManager";
+import RouteSeo from "./components/RouteSeo";
 import PrivateRoute from "./components/PrivateRoute";
 import Home from "./pages/Home";
 import Modules from "./pages/Modules";
@@ -46,6 +47,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollManager />
+      <RouteSeo />
       <Suspense fallback={<div className="page-loader" aria-label="Loading" />}>
         <Routes>
           {/* Public pages — share the navigation bar and footer */}

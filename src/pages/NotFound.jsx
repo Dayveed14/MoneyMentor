@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { useSeo } from "../lib/seo";
 import "./NotFound.css";
 
 function NotFound() {
+  useSeo({ title: "Page not found", noindex: true });
   return (
     <section className="not-found">
       <p className="not-found-code">404</p>

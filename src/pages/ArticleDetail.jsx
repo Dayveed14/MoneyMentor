@@ -9,6 +9,7 @@ import {
 } from "../lib/articles";
 import ArticleCard from "../components/ArticleCard";
 import ArticleBody from "../components/ArticleBody";
+import { useSeo, siteUrl, SITE_NAME, ORGANIZATION } from "../lib/seo";
 import "./ArticleDetail.css";
 
 // Point readers to the module that matches the article's topic
@@ -139,6 +140,13 @@ function Related({ article }) {
   );
 }
 
+/** "2026-12-09 08:21:00" (UTC, from the API) → ISO 8601 for structured data. */
+const isoDate = (d) => {
+  if (!d) return undefined;
+  const s = String(d).replace(" ", "T");
+  return /Z$|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}Z`;
+};
+
 function ArticleDetail() {
   const { id } = useParams();
   const { state } = useLocation();
@@ -166,12 +174,31 @@ function ArticleDetail() {
     };
   }, [id, passed]);
 
-  useEffect(() => {
-    if (article?.title) document.title = `${article.title} | MoneyMentor`;
-    return () => {
-      document.title = "MoneyMentor";
-    };
-  }, [article?.title]);
+  useSeo(
+    article?.title
+      ? {
+          title: article.title,
+          description: article.summary,
+          path: `/article/${article.id}`,
+          image: article.image_path ? articleImage(article, 1200) : undefined,
+          type: "article",
+          jsonLd: {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: article.title.slice(0, 110),
+            description: article.summary,
+            image: article.image_path ? [articleImage(article, 1200)] : undefined,
+            datePublished: isoDate(article.published_date),
+            articleSection: article.category,
+            author: article.author_name
+              ? { "@type": "Person", name: article.author_name }
+              : { "@type": "Organization", name: SITE_NAME, url: siteUrl("/") },
+            publisher: { ...ORGANIZATION, logo: { "@type": "ImageObject", url: siteUrl("/logo512.png") } },
+            mainEntityOfPage: siteUrl(`/article/${article.id}`),
+          },
+        }
+      : null
+  );
 
   if (loading) {
     return (

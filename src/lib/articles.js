@@ -91,13 +91,31 @@ export function useArticles({ page = 1, limit = 6, category = "", search = "" } 
   return { ...state, reload: load };
 }
 
-/** Loads one article from api/get_article.php?id= (name assumed — adjust to your backend). */
+/**
+ * A random id for this browser, so a reader is counted once a day per article
+ * (even when many phones share one mobile-network IP). Not linked to the account.
+ */
+function visitorId() {
+  try {
+    let v = localStorage.getItem("mm_visitor");
+    if (!v || !/^[a-zA-Z0-9-]{16,64}$/.test(v)) {
+      v = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+      localStorage.setItem("mm_visitor", v);
+    }
+    return v;
+  } catch {
+    return "";
+  }
+}
+
+/** Loads one article (and counts the view, once per visitor per day). */
 export async function fetchArticle(id) {
   if (USE_MOCKS) {
     const a = (await loadMocks()).find((m) => String(m.id) === String(id));
     return a ? { success: true, data: a } : { success: false, message: "Article not found." };
   }
-  return apiFetch(`api/get_article.php?id=${encodeURIComponent(id)}`);
+  const v = visitorId();
+  return apiFetch(`api/get_article.php?id=${encodeURIComponent(id)}${v ? `&visitor=${encodeURIComponent(v)}` : ""}`);
 }
 
 export const ARTICLE_CATEGORIES = [

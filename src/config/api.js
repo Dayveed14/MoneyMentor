@@ -2,7 +2,7 @@ import { getToken, clearSession } from "../utils/auth";
 
 // Base URL of the PHP API (Render). Override with VITE_API_URL in .env.local.
 export const API_BASE = (
-  import.meta.env.VITE_API_URL || "https://moneymentor-api.onrender.com"
+  import.meta.env.VITE_API_URL || "https://moneymentor-api-hca5.onrender.com"
 ).replace(/\/+$/, "");
 
 /** Build a full URL to a backend path, e.g. apiUrl("api/login.php"). */
